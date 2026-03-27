@@ -32,7 +32,7 @@ public class ScoreController {
             @RequestParam(defaultValue = "1") int pageNum,
             @RequestParam(defaultValue = "10") int pageSize) {
         try {
-            PageResult<Score> page = scoreService.findPage(keyword, courseId, studentId, pageNum, pageSize);
+            PageResult<Score> page = scoreService.findPage(keyword, studentId, courseId, pageNum, pageSize);
             return Result.success(page);
         } catch (Exception e) {
             logger.error("查询成绩列表失败", e);
