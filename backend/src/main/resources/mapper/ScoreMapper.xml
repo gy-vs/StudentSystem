@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.mapper.ScoreMapper">
+
+    <resultMap id="BaseResultMap" type="Score">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="course_id" property="courseId"/>
+        <result column="score" property="score"/>
+        <result column="semester" property="semester"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="student_name" property="studentName"/>
+        <result column="course_name" property="courseName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        sc.id, sc.student_id, sc.course_id, sc.score, sc.semester,
+        sc.created_at, sc.updated_at,
+        s.name as student_name, c.course_name
+    </sql>
+
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM score sc
+        LEFT JOIN student s ON sc.student_id = s.student_id
+        LEFT JOIN course c ON sc.course_id = c.course_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+                     AND c.course_name LIKE CONCAT('%', #{keyword}, '%')
+                     AND sc.student_id LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="studentId != null and studentId != ''">
+                AND sc.student_id = #{studentId}
+            </if>
+            <if test="courseId != null and courseId != ''">
+                AND sc.course_id = #{courseId}
+            </if>
+        </where>
+        ORDER BY sc.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM score sc
+        LEFT JOIN student s ON sc.student_id = s.student_id
+        LEFT JOIN course c ON sc.course_id = c.course_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+                     AND c.course_name LIKE CONCAT('%', #{keyword}, '%')
+                     AND sc.student_id LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="studentId != null and studentId != ''">
+                AND sc.student_id = #{studentId}
+            </if>
+            <if test="courseId != null and courseId != ''">
+                AND sc.course_id = #{courseId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM score sc
+        LEFT JOIN student s ON sc.student_id = s.student_id
+        LEFT JOIN course c ON sc.course_id = c.course_id
+        WHERE sc.id = #{id}
+    </select>
+
+    <select id="findByStudentCourse" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM score sc
+        LEFT JOIN student s ON sc.student_id = s.student_id
+        LEFT JOIN course c ON sc.course_id = c.course_id
+        WHERE sc.student_id = #{studentId}
+          AND sc.course_id = #{courseId}
+          AND sc.semester = #{semester}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO score (student_id, course_id, score, semester)
+        VALUES (#{studentId}, #{courseId}, #{score}, #{semester})
+    </insert>
+
+    <update id="update">
+        UPDATE score
+        SET student_id = #{studentId},
+            course_id = #{courseId},
+            score = #{score},
+            semester = #{semester}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM score WHERE id = #{id}
+    </delete>
+
+</mapper>

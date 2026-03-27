@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.mapper.StudentMapper">
+
+    <resultMap id="BaseResultMap" type="Student">
+        <id column="student_id" property="studentId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="class_name" property="className"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        student_id, name, gender, age, class_name, phone, email, created_at, updated_at
+    </sql>
+
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM student
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (student_id LIKE CONCAT('%', #{keyword}, '%')
+                     OR name LIKE CONCAT('%', #{keyword}, '%')
+                     OR class_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM student
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (student_id LIKE CONCAT('%', #{keyword}, '%')
+                     OR name LIKE CONCAT('%', #{keyword}, '%')
+                     OR class_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM student
+        WHERE student_id = #{studentId}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM student
+        ORDER BY student_id
+    </select>
+
+    <insert id="insert">
+        INSERT INTO student (student_id, name, gender, age, class_name, phone, email)
+        VALUES (#{studentId}, #{name}, #{gender}, #{age}, #{className}, #{phone}, #{email})
+    </insert>
+
+    <update id="update">
+        UPDATE student
+        SET name = #{name},
+            gender = #{gender},
+            age = #{age},
+            class_name = #{className},
+            phone = #{phone},
+            email = #{email}
+        WHERE student_id = #{studentId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM student WHERE student_id = #{studentId}
+    </delete>
+
+</mapper>
