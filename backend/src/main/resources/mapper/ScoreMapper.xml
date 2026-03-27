@@ -29,8 +29,8 @@
         <where>
             <if test="keyword != null and keyword != ''">
                 AND (s.name LIKE CONCAT('%', #{keyword}, '%')
-                     AND c.course_name LIKE CONCAT('%', #{keyword}, '%')
-                     AND sc.student_id LIKE CONCAT('%', #{keyword}, '%'))
+                     OR c.course_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR sc.student_id LIKE CONCAT('%', #{keyword}, '%'))
             </if>
             <if test="studentId != null and studentId != ''">
                 AND sc.student_id = #{studentId}
@@ -51,8 +51,8 @@
         <where>
             <if test="keyword != null and keyword != ''">
                 AND (s.name LIKE CONCAT('%', #{keyword}, '%')
-                     AND c.course_name LIKE CONCAT('%', #{keyword}, '%')
-                     AND sc.student_id LIKE CONCAT('%', #{keyword}, '%'))
+                     OR c.course_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR sc.student_id LIKE CONCAT('%', #{keyword}, '%'))
             </if>
             <if test="studentId != null and studentId != ''">
                 AND sc.student_id = #{studentId}
